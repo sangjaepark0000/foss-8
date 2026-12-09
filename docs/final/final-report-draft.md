@@ -1,6 +1,6 @@
 # [최종보고서] foss-8 (초안)
 
-> **작성 기준일**: 2026-12-04 (14주차 현황 반영 — `[TODO]` 항목은 `v1.0.0` 릴리스 및 보강 주 재현 테스트 이후 최종 반영)
+> **작성 기준일**: 2026-12-09 (`v1.0.0` 릴리스 반영 — `[TODO]` 항목은 보강 주 재현 테스트 및 최종 통계 집계 후 반영)
 > **제출 마감**: 2026-12-17(목) 18:00 LMS 과제 탭 · 파일명 `[최종보고서] foss-8.pdf` (표지·목차 포함 10~20쪽)
 
 ---
@@ -15,7 +15,7 @@
   - 백지훈 (문서 담당, `@jihun31`)
   - *(리뷰·품질 담당: 승인된 3인 팀 구성에 따라 공동 책임)*
 - **저장소 주소**: https://github.com/sangjaepark0000/foss-8
-- **릴리스 주소**: `[TODO: v1.0.0 태그·릴리스 발행 후 https://github.com/sangjaepark0000/foss-8/releases/tag/v1.0.0 확인 및 기입]`
+- **릴리스 주소**: https://github.com/sangjaepark0000/foss-8/releases/tag/v1.0.0 (`v1.0.0`, 2026-12-04 발행)
 - **작성일**: `[TODO: 최종 제출일 기입, 예: 2026-12-17]`
 
 ---
@@ -50,7 +50,7 @@
 - **자동화 테스트 50건 통과** (`python -m unittest discover -s tests`) 및 안내서 원문 무결성 검사 통과 (`48/48 pages`, `306 local links`)
 - **타 팀 상호 기여 완료**: 1팀(`MinseoKim01/OSS_TEAM_1`) 이슈 #35 해결 PR #68 병합(11/18) + 7팀(`@Bwaaab`) 영문 README 번역 PR #68 리뷰·병합(11/22)
 - **저장소**: https://github.com/sangjaepark0000/foss-8
-- **릴리스**: `[TODO: v1.0.0 태그 및 GitHub Release URL 삽입]`
+- **릴리스**: https://github.com/sangjaepark0000/foss-8/releases/tag/v1.0.0 (`v1.0.0` 태그 및 GitHub Release 발행 완료)
 
 ---
 
@@ -96,6 +96,8 @@ foss-8/
 ├── docs/
 │   ├── guide/               # 안내서 48쪽 전체 Markdown 분해본 + source-map.json
 │   ├── meetings/            # 1~10회차 팀 회의록
+│   ├── release/             # v1.0.0 릴리스 노트 (v1.0.0.md)
+│   ├── final/               # 최종보고서 초안 및 최종발표 구성안
 │   ├── images/              # CLI 실행 스크린샷
 │   └── team-agreement.md    # 팀 약속
 ├── tests/                   # unittest 단위 테스트 7개 모듈 (총 50개 테스트)
@@ -103,6 +105,26 @@ foss-8/
 ```
 
 ### 3.2 데이터 흐름
+
+```mermaid
+flowchart LR
+    User["사용자 (CLI / pipx oss)"] --> CLI["foss8/cli.py (서브커맨드 라우팅)"]
+    Guide["docs/guide (foss8.guide_data)"] --> GuideMod["foss8/guide.py (원문 파싱)"]
+
+    CLI --> Weeks["weeks.py / week_progress.py"]
+    CLI --> Format["templates.py / minutes.py / minutes_pdf.py"]
+    CLI --> Check["check.py / activity.py"]
+
+    GuideMod --> Weeks
+    GuideMod --> Format
+    GuideMod --> Check
+
+    Weeks <--> Progress["week_progress.json (XDG/AppData)"]
+    Check <--> GH["GitHub CLI (gh) / origin 태그"]
+    Format <--> GH
+    Format --> PDF["Headless Chrome/Chromium (A4 PDF)"]
+```
+
 1. **안내서 기반 조회 (`week`, `format`, `check`)**: `guide.py`가 `docs/guide/`(또는 설치된 `foss8.guide_data`)에서 마크다운 원문을 읽어 주차 일정·서식 구조·평가 항목을 동적으로 파싱한다.
 2. **상태 영구 저장 (`week --done / --memo`)**: `week_progress.py`가 OS별 사용자 데이터 디렉토리(`$XDG_DATA_HOME/foss8/week_progress.json`, macOS `Application Support`, Windows `%APPDATA%`)에 저장해 저장소 사본이 달라도 진행 상태를 유지한다.
 3. **GitHub 활동 수집 (`activity`, `format --fetch-activity`, `check activity`)**: `activity.py`가 `gh` CLI로 저장소 커밋(중복 SHA·병합 커밋 제외)·PR·리뷰·이슈를 조회하고 한국 시간(KST) 기준으로 팀원별 집계 및 근거 링크를 생성한다.
@@ -147,8 +169,8 @@ foss-8/
 - **담당 기능**: 서식 조회·회의록/보고서 초안·PDF 변환(`format`, `activity`), 안내서 원문 Markdown 분해, `oss` CLI 패키징, 공개 문서 정비, 1팀 타 팀 기여
 - **대표 풀 리퀘스트**:
   1. [PR #36 — 회의록 초안 생성과 제출용 PDF 저장](https://github.com/sangjaepark0000/foss-8/pull/36) (및 연계 PR #41~#45: 팀 정보 재사용, 이전 회의록 할 일 이어받기, GitHub 활동 수집, 보고서 근거 초안)
-  2. [PR #60 — 다른 팀 프로젝트에서 `oss` 명령 사용](https://github.com/sangjaepark0000/foss-8/pull/60) / [PR #71 — CLI 오류 점검·UX 개선 및 기본 파일 상태별 개수 요약](https://github.com/sangjaepark0000/foss-8/pull/71)
-- **리뷰 및 협업 활동**: 팀 저장소 PR #37·#57·#58·#65·#66·#67·#80 등 리뷰·승인, 공개 문서 최신화 PR #78 작성·병합, `cli.py` 실제 충돌 해결, 1팀 기여 PR #68 작성·병합
+  2. [PR #60 — 다른 팀 프로젝트에서 `oss` 명령 사용 (`pipx` 패키징)](https://github.com/sangjaepark0000/foss-8/pull/60)
+- **리뷰 및 협업 활동**: CLI UX 개선(PR #71)·공개 문서 최신화(PR #72, #78) 작성·병합, 팀 저장소 PR #37·#57·#58·#65·#66·#67·#80 등 리뷰·승인, `cli.py` 실제 충돌 해결, 1팀 기여 PR #68 작성·병합
 
 ### 5.2 양하윤 (개발 리드 · `@sheep-ship-it`)
 - **담당 기능**: 주차별 일정 확인·진행 기록(`week`, `week_progress`)
@@ -206,8 +228,8 @@ foss-8/
 - **해결**: 제안서의 핵심 기능 3개가 이미 모두 구현된 상태였으므로 TUI를 이번 릴리스 범위에서 과감히 제외하기로 합의하고, 대신 CLI UX 개선(PR #71), 공개 문서 정비(PR #72, #78), `check` 보완(PR #75)에 집중했다.
 - **배운 점**: 마감과 기능 동결 시점에서는 욕심을 내어 미완성 기능을 넣기보다, 합의를 통해 범위를 조정하고 기존 기능의 안정성·문서 완성도를 높이는 것이 오픈소스 릴리스 원칙에 맞다.
 
-### 7.4 중간발표 피드백 반영
-- `[TODO: 10주차 중간발표(11/6) 당시 교수님·다른 팀 지적 사항 및 이후 반영 내역 1~2줄 구체화 — 예: 실행 편의성/문서 정비/check 활동 점검 등]`
+### 7.4 중간발표 이후 보완 및 방향 점검
+- 10주차 중간발표(11/6)에서는 프로젝트 방향성과 핵심 기능 구성에 대해 별도의 수정 지적은 없었으며, 이후 팀 자체 점검을 통해 타 팀에서도 바로 쓸 수 있는 `pipx` 설치 패키징(PR #60), 회의록·점검 기능 간 GitHub 활동 연동(PR #57, #66), CLI UX 및 공개 문서 정비(PR #71, #72, #78)를 중심으로 후반부 완성도를 높였다.
 
 ---
 
