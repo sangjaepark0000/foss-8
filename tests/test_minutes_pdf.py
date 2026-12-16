@@ -62,6 +62,14 @@ class MinutesPdfTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '--browser'):
                 minutes_pdf.export(self.source, runner=self.runner)
 
+    def test_browser_path_checks_windows_default_chrome_locations(self):
+        win_chrome = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
+        with patch('foss8.minutes_pdf.shutil.which', side_effect=lambda c: c if c == win_chrome else None):
+            self.assertEqual(minutes_pdf.browser_path(), win_chrome)
+        with patch.dict('os.environ', {'LOCALAPPDATA': '/fake/local'}), \
+             patch('foss8.minutes_pdf.shutil.which', side_effect=lambda c: c if 'fake' in c else None):
+            self.assertTrue(minutes_pdf.browser_path().endswith('chrome.exe'))
+
     def test_legacy_minutes_and_makeup_title_determine_submission_name(self):
         cycle, name = minutes_pdf.submission_info('# [WEEK7] 회의록 — foss-8\n기존 작성 내용')
         self.assertEqual((cycle.week, name), ('7', 'foss-8'))

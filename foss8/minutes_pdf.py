@@ -1,5 +1,6 @@
 """Convert completed minutes to a submission PDF using Chrome's local print engine."""
 from html import escape
+import os
 from pathlib import Path
 import re
 import shutil
@@ -129,8 +130,19 @@ def submission_info(content, week=None, team_name=None):
 
 
 def browser_path(browser=None):
-    candidates = [browser] if browser else ['chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome', 'msedge',
-                                            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+    if browser:
+        candidates = [browser]
+    else:
+        candidates = [
+            'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'chrome', 'msedge',
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+            r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+            r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+            '/Program Files/Google/Chrome/Application/chrome.exe',
+        ]
+        local_appdata = os.environ.get('LOCALAPPDATA')
+        if local_appdata:
+            candidates.append(str(Path(local_appdata) / 'Google' / 'Chrome' / 'Application' / 'chrome.exe'))
     for candidate in candidates:
         found = shutil.which(candidate)
         if found:
