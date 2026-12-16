@@ -232,7 +232,7 @@ def collect_activity(last_7_days=False, path=None):
 
     members = team["members"]
     if not members:
-        raise ValueError("README의 팀원 표에 GitHub ID를 등록하세요.")
+        raise ValueError("README의 팀원 표 세 번째 칸에 GitHub ID를 @아이디 형식으로 등록하세요. (예: | 홍길동 | 개발 | @gildong |)")
 
     today = minutes.today()
     start = today - timedelta(days=6 if last_7_days else today.weekday())

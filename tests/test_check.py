@@ -82,7 +82,19 @@ class CheckTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "존재하는 폴더가 아닙니다"):
                 collect_activity(path=folder / "missing")
-                
+
+    def test_missing_members_shows_id_format(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / ".git").mkdir()
+            (folder / ".foss8").mkdir()
+            (folder / ".foss8" / "team.json").write_text(
+                '{"name": "팀", "repository": "owner/repo", "members": []}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "@아이디 형식"):
+                collect_activity(path=folder)
+
     def test_activity_errors_are_shown_once(self):
         error = "To get started with GitHub CLI, please run:  gh auth login"
         categories = {rule[0]: {"error": error, "links": []} for rule in ACTIVITY_RULES}
